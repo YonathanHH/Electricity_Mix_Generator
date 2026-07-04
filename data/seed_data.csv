@@ -1,0 +1,6 @@
+id,location,powerplant,energy_type,energy_generated,green_energy,intermittent
+0,Bandung,Patuha,Geothermal,40.0,True,False
+1,Bandung,Takuban Perahu,Geothermal,40.0,True,False
+2,Cikarang,Cikarang I,Coal,40.0,False,False
+3,Cikarang,Cikarang II,Gas,60.0,False,False
+4,Cirebon,Kuningan,Biomass,10.0,True,False
