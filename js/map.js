@@ -6,8 +6,8 @@
 import { lookupCoords } from './gazetteer.js';
 import { escapeHtml } from './utils.js';
 
-const TILE_URL = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
-const TILE_ATTRIBUTION = '&copy; OpenStreetMap contributors &copy; CARTO';
+const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const TILE_ATTRIBUTION = '&copy; OpenStreetMap contributors';
 const GREEN = '#5ee08a';
 const RED = '#ff7b6b';
 
@@ -48,8 +48,7 @@ export function renderMap(mapElement, unmappedElement, plants) {
       .setView([-2.5, 118], 5);
     window.L.tileLayer(TILE_URL, {
       attribution: TILE_ATTRIBUTION,
-      subdomains: 'abcd',
-      maxZoom: 20
+      maxZoom: 19
     }).addTo(mapInstance);
 
     const total = plants.reduce((sum, plant) => sum + plant.energy_generated, 0);
