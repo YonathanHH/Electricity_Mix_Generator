@@ -1,240 +1,125 @@
-![Electricity Mix Generator Logo_V2](https://scontent.fcgk19-1.fna.fbcdn.net/v/t1.15752-9/562990859_2337068153430538_3085069661489251696_n.png?stp=dst-png_s2048x2048&_nc_cat=102&ccb=1-7&_nc_sid=9f807c&_nc_ohc=e3pP3Fli-zwQ7kNvwHbnWS0&_nc_oc=AdkXaiA5q_zkAl_DYJZhXp9SkSjzQDGhPK-3o9ln4gb3GGblUbUzjFdiWEuGvA6WCTA&_nc_zt=23&_nc_ht=scontent.fcgk19-1.fna&oh=03_Q7cD3gF7OGRumXHE1nNOxJLFSSfXgxjpiykyWTyjgCpwsS43Mw&oe=69197430)
+# Electricity Mix Generator
 
-# Electricity Generation Mix Calculator v2.0
+A static, local-first web app for tracking and visualizing a regional electricity
+generation mix: green energy share, intermittency and plant geography.
 
-[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://your-app-name.streamlit.app)
-
-A **production-ready** full-stack web application for tracking, analyzing, and visualizing electricity generation data across different regions and energy sources. Upgraded from a CLI tool to a fully deployed Streamlit web app backed by a cloud PostgreSQL database.
-
----
-
-## 🚀 What's New in v2.0
-
-| Feature | v1.x (CLI) | v2.0 (Web App) |
-|---|---|---|
-| Interface | Terminal menu | Interactive web UI |
-| Database | In-memory Python list | Supabase (PostgreSQL) |
-| Data persistence | Lost on exit | Persistent cloud storage |
-| Visualization | None | Plotly interactive charts |
-| Deployment | Local only | Streamlit Community Cloud |
-| Multi-user | No | Yes |
+No backend, no accounts, no build step. The app ships with five starter power
+plants, and every edit is stored in your browser's `localStorage`.
 
 ---
 
-## 🌐 Live Demo
+## Features
 
-> Deploy your own instance following the setup guide below, then update this badge URL.
+- **Dashboard** - total generation, green share, intermittent share and plant
+  count, with four interactive Plotly charts and a sustainability verdict.
+- **Plant Map** - Leaflet + OpenStreetMap markers sized by MWh and colored green
+  vs conventional. Plants without coordinates are listed beside the map.
+- **Data Table** - every plant with its share of the mix, a per-source
+  breakdown, plus JSON export / import.
+- **Add / Update / Remove** - full CRUD with automatic green/intermittent
+  classification, optional coordinates, and a danger zone to clear or reset.
+- **About** - purpose, classification notes and live stats.
 
----
-
-## 📌 Project Overview
-
-The **Electricity Generation Mix Calculator** enables users to monitor and analyze electricity generation data for various regions (cities, provinces, countries). It provides insights into energy mix composition, tracks green energy transition progress, and analyzes intermittency status — all through an interactive web dashboard.
-
-### 🎯 Purpose & Impact
-- **Energy Transition Monitoring**: Track progress towards renewable energy goals
-- **Policy Support**: Data-driven insights for governmental energy planning
-- **Diversification Analysis**: Understand regional energy portfolio composition
-- **Environmental Impact**: Monitor the shift towards cleaner energy sources
-
-### 👥 Target Users
-- Government bodies and regional energy planning agencies
-- Power companies requiring data management tools
-- Research institutions and academic organizations
-- Environmental groups monitoring clean energy progress
-
----
-
-## ⚙️ Tech Stack
+## Tech Stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | Streamlit |
-| Database | Supabase (PostgreSQL) |
-| Charts | Plotly |
-| Deployment | Streamlit Community Cloud |
-| Secrets Management | Streamlit Secrets Manager |
-| Language | Python 3.10+ |
+| UI | Vanilla HTML, CSS, ES modules |
+| Charts | Plotly (CDN) |
+| Map | Leaflet + OpenStreetMap/CARTO tiles (CDN) |
+| Storage | `localStorage` (seed data in `data/plants.json`) |
+| Tests | Node's built-in `node --test` |
+| Hosting | Vercel (static) |
 
----
-
-## 📁 Project Structure
+## Project Structure
 
 ```
 Electricity_Mix_Generator/
-│
-├── app.py                            ← Streamlit main entry point
-├── requirements.txt                  ← Python dependencies
-├── .gitignore                        ← Gitignore (secrets excluded)
-│
-├── utils/
-│   ├── __init__.py
-│   ├── db.py                         ← Supabase CRUD operations
-│   └── charts.py                     ← Plotly chart functions
-│
+├── index.html                  ← app shell
+├── css/styles.css              ← design system and layout
+├── js/
+│   ├── app.js                  ← bootstrap: state, hash routing, toasts
+│   ├── state.js                ← pure domain logic (tested)
+│   ├── storage.js              ← localStorage + seed loader
+│   ├── views.js                ← all views and navigation
+│   ├── charts.js               ← Plotly figures
+│   ├── map.js                  ← Leaflet map
+│   ├── gazetteer.js            ← offline city → coordinates lookup
+│   └── utils.js                ← escaping, formatting, downloads
 ├── data/
-│   └── seed_data.csv                 ← Initial seed data (5 power plants)
-│
-├── .streamlit/
-│   └── secrets.toml.example          ← Template for Supabase credentials
-│
-├── electricity_generation_calculator.py  ← Legacy CLI version (v1.x)
-├── Changelog.txt
-└── README.md
+│   ├── plants.json             ← seed plants shipped with the app
+│   └── seed_data.csv           ← original CSV (legacy)
+├── tests/state.test.mjs        ← unit tests for the domain logic
+├── electricity_generation_calculator.py  ← legacy CLI (v1.x, untouched)
+├── vercel.json
+└── package.json                ← test and serve scripts only
 ```
 
----
+## Run Locally
 
-## 🛠️ Setup & Deployment
+ES modules need to be served over HTTP (opening `index.html` directly from disk
+will not load the app).
 
-### 1. Clone the Repository
 ```bash
-git clone https://github.com/YonathanHH/Electricity_Mix_Generator.git
-cd Electricity_Mix_Generator
+npm run serve          # serves the folder on http://localhost:3000
+# or
+python3 -m http.server 4173
 ```
 
-### 2. Set Up Supabase
-1. Go to [supabase.com](https://supabase.com) and create a free project
-2. In the **SQL Editor**, run the following to create the table:
+Then open the printed URL.
 
-```sql
-CREATE TABLE power_plants (
-    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-    location TEXT NOT NULL,
-    powerplant TEXT NOT NULL,
-    energy_type TEXT NOT NULL,
-    energy_generated FLOAT NOT NULL,
-    green_energy BOOLEAN DEFAULT FALSE,
-    intermittent BOOLEAN DEFAULT FALSE,
-    created_at TIMESTAMPTZ DEFAULT NOW()
-);
-```
+## Tests
 
-3. Copy your **Project URL** and **anon public key** from `Settings > API`
-
-### 3. Configure Secrets
 ```bash
-cp .streamlit/secrets.toml.example .streamlit/secrets.toml
-```
-Edit `.streamlit/secrets.toml`:
-```toml
-[supabase]
-url = "https://your-project-id.supabase.co"
-key = "your-anon-public-key-here"
-```
-> ⚠️ **Never commit `secrets.toml` to GitHub!** It is already in `.gitignore`.
-
-### 4. Install Dependencies & Run Locally
-```bash
-pip install -r requirements.txt
-streamlit run app.py
+npm test
 ```
 
-### 5. Deploy to Streamlit Community Cloud
-1. Push your repo to GitHub
-2. Go to [share.streamlit.io](https://share.streamlit.io)
-3. Connect your GitHub repo and set `app.py` as the entry point
-4. Add your Supabase secrets in **App Settings > Secrets**
-5. Deploy! 🚀
+Runs the pure state-logic tests with Node's built-in test runner. No dependencies
+to install.
 
----
+## Deploy to Vercel
 
-## 📊 Features
+1. Push the repository to GitHub.
+2. In Vercel, **Add New Project** and import the repo.
+3. Framework preset: **Other**. Leave the build command empty and the output
+   directory as the repository root.
+4. Deploy.
 
-### Dashboard
-- KPI metrics: Total generation, green energy %, intermittency %, plant count
-- Interactive Plotly charts: energy mix pie, green vs conventional, source bar, intermittency bar
-- Sustainability assessment with color-coded feedback
+`vercel.json` enables clean URLs. There is nothing to build; Vercel serves the
+static files directly.
 
-### Data Management
-- **View**: Full data table with percentage breakdown and source summary
-- **Add**: Form-based input with auto-classification of green/intermittent status
-- **Update**: Edit power plant name and generation output
-- **Remove**: Remove individual plants or clear all data
+## Data Model
 
-### Analytics
-- Percentage breakdown by energy source
-- Green vs conventional energy split
-- Intermittency stability analysis
-
----
-
-## 🗃️ Data Structure
+Each plant is a JSON object:
 
 | Field | Description | Type |
 |---|---|---|
-| id | Auto-generated unique identifier | Integer |
-| location | Power plant location (City/Region) | String |
-| powerplant | Name of the facility | String |
-| energy_type | Source of energy generation | String |
-| energy_generated | Electricity produced | Float (MWh) |
-| green_energy | Environmental classification | Boolean |
-| intermittent | Stability classification | Boolean |
-| created_at | Record creation timestamp | Timestamp |
+| `id` | Sequential identifier | Integer |
+| `location` | City / region | String |
+| `powerplant` | Facility name | String |
+| `energy_type` | Source (Geothermal, Diesel, Coal, Gas, Biomass, Hydro, Wind, Solar, Nuclear) | String |
+| `energy_generated` | Electricity produced | Float (MWh) |
+| `green_energy` | Low-carbon classification | Boolean |
+| `intermittent` | Variable output classification | Boolean |
+| `lat`, `lon` | Optional coordinates for the map | Float |
 
-### Supported Energy Types
+The app derives `green_energy` and `intermittent` from the energy type whenever a
+plant is added or its type changes.
 
-**Renewable (Green):** Geothermal, Biomass, Hydro, Wind ⚡, Solar ⚡, Nuclear  
-**Conventional:** Diesel, Coal, Gas  
-*(⚡ = Intermittent source)*
+## Classification Notes
 
----
+1. Generation figures do not account for plant efficiency or distribution losses.
+2. Nuclear is classified as green for its low-carbon profile.
+3. Solar and wind are marked intermittent because their output varies.
+4. A plant without coordinates still appears in the table and dashboard; it is
+   listed under the map as unmapped.
 
-## 📝 Notes on Energy Classification
+## Author
 
-1. Energy generated does not account for powerplant efficiency losses or distribution losses
-2. Nuclear is classified as green due to its low carbon emission profile
-3. Solar and Wind are marked as intermittent due to unpredictable generation patterns
-4. Green energy = low-carbon + renewable
-
----
-
-## 📈 Changelog
-
-### v2.0.0 — Web App Release
-- Complete rewrite as a Streamlit web application
-- Supabase PostgreSQL backend replacing in-memory data
-- Interactive Plotly dashboard with 4 chart types
-- Production deployment via Streamlit Community Cloud
-- Modular codebase with `utils/db.py` and `utils/charts.py`
-- Auto-seeding of initial data on first load
-
-### v1.2.1 — Final CLI Version
-- Menu-driven CLI with 7 features
-- In-memory data management
-- Green energy and intermittency tracking
+**Yonathan Hary Hutagalung**
+Sustainable Energy Science Graduate · Data Scientist
+Jakarta, Indonesia
 
 ---
 
-## ⚠️ Limitations
-- Focused on simple energy tracking; not suitable for advanced energy modelling
-- Single-table schema; no time-series historical tracking yet
-
-## 🔮 Future Development
-- Time-series tracking and historical trend charts
-- LCOE (Levelized Cost of Energy) financial modelling
-- GIS/map visualization using GeoPandas or Folium
-- Energy storage modelling for intermittent sources
-- User authentication for multi-region management
-- Export to CSV/Excel functionality
-
----
-
-## 🌱 Sustainability Focus
-
-This project aligns with global sustainability goals (SDG 7 — Affordable and Clean Energy) by:
-- Promoting transparency in energy generation reporting
-- Facilitating renewable energy transition tracking
-- Supporting evidence-based energy policy decisions
-
----
-
-## 👤 Author
-
-**Yonathan Hary Hutagalung**  
-Sustainable Energy Science Graduate (Reykjavik University)  
-Data Scientist | Jakarta, Indonesia
-
----
-
-*This application contributes to the global transition towards sustainable energy by providing tools for transparent energy generation monitoring and analysis.*
+*This application contributes to the transition towards sustainable energy by making generation data transparent and easy to explore.*

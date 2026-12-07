@@ -1,0 +1,11 @@
+{
+  "name": "electricity-mix-generator",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Static web app for tracking and visualizing regional electricity generation mix.",
+  "scripts": {
+    "test": "node --test",
+    "serve": "npx --yes serve ."
+  }
+}

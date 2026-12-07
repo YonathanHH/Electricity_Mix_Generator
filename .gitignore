@@ -14,6 +14,10 @@ build/
 venv/
 .venv/
 
+# Node
+node_modules/
+.vercel/
+
 # OS
 .DS_Store
 Thumbs.db

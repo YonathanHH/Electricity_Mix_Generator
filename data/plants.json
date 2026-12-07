@@ -1,0 +1,57 @@
+[
+  {
+    "id": 0,
+    "location": "Bandung",
+    "powerplant": "Patuha",
+    "energy_type": "Geothermal",
+    "energy_generated": 40.0,
+    "green_energy": true,
+    "intermittent": false,
+    "lat": -6.9175,
+    "lon": 107.6191
+  },
+  {
+    "id": 1,
+    "location": "Bandung",
+    "powerplant": "Takuban Perahu",
+    "energy_type": "Geothermal",
+    "energy_generated": 40.0,
+    "green_energy": true,
+    "intermittent": false,
+    "lat": -6.9175,
+    "lon": 107.6191
+  },
+  {
+    "id": 2,
+    "location": "Cikarang",
+    "powerplant": "Cikarang I",
+    "energy_type": "Coal",
+    "energy_generated": 40.0,
+    "green_energy": false,
+    "intermittent": false,
+    "lat": -6.2615,
+    "lon": 107.1521
+  },
+  {
+    "id": 3,
+    "location": "Cikarang",
+    "powerplant": "Cikarang II",
+    "energy_type": "Gas",
+    "energy_generated": 60.0,
+    "green_energy": false,
+    "intermittent": false,
+    "lat": -6.2615,
+    "lon": 107.1521
+  },
+  {
+    "id": 4,
+    "location": "Cirebon",
+    "powerplant": "Kuningan",
+    "energy_type": "Biomass",
+    "energy_generated": 10.0,
+    "green_energy": true,
+    "intermittent": false,
+    "lat": -6.7063,
+    "lon": 108.5570
+  }
+]
